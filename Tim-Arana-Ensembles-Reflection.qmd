@@ -1,0 +1,432 @@
+---
+title: "Reflection on Ensembles: Bagging and Boosting"
+subtitle: "Understanding the Algorithms"
+author: "Timothy Arana"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 4
+    toc-expand: 1
+    toc-location: right-body
+    toc-title: "Contents"
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    theme: cosmo
+    highlight-style: github
+    df-print: paged
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+  freeze: true
+---
+
+# Introduction
+
+::: callout-note
+## Purpose of This Reflection
+
+This report contains study notes from the required videos on ensemble machine learning methods. The notes focus on the major concepts, key terminology, and takeaways related to **Random Forests, AdaBoost, Gradient Boosting, and XGBoost**.
+:::
+
+## Assignment Prompt
+
+For each video listed in this module, create study notes by summarizing the concepts, defining key terminology, and stating key takeaways.
+
+# Random Forests
+
+Random Forests are an ensemble approach that combines multiple decision trees rather than relying on the predictions of a single tree. The first two videos explain how Random Forests are constructed, evaluated, and extended to applications involving missing data and clustering.
+
+## Step 2-1: Random Forests Part 1 — Building, Using and Evaluating
+
+### Concept Summary
+
+This video explains how **Random Forests** improve upon individual decision trees by combining many different trees into a single ensemble model. Rather than relying on one tree, a Random Forest creates variation among its trees through bootstrapping and random feature selection and then combines their predictions.
+
+The first step is **bootstrapping**, in which observations are randomly sampled from the original dataset with replacement. Because sampling occurs with replacement, some observations can appear multiple times while others may not appear in a particular bootstrap sample.
+
+When constructing each decision tree, the algorithm considers only a **random subset of variables** at each split instead of evaluating every available predictor. Repeating this procedure creates a collection of trees that differ from one another.
+
+For classification, a new observation is passed through every tree. The individual predictions are combined, and the final classification is determined by **majority vote** as part of the bagging process.
+
+The video also explains **out-of-bag (OOB) data**. Because each tree uses a bootstrap sample, some observations are excluded from its training data. These observations can be used to evaluate predictive performance. The proportion of incorrectly classified OOB observations provides the **OOB error**.
+
+Finally, Random Forest performance can be optimized by changing the number of variables considered at each split and selecting the setting that produces the lowest OOB error.
+
+### Key Terminology
+
+- **Random Forest:** An ensemble method that combines predictions from many decision trees.
+- **Bootstrapping:** Randomly sampling observations with replacement to create training samples for individual trees.
+- **Random subset of variables:** A randomly selected group of predictors considered when determining a split.
+- **Bagging:** Combining predictions from multiple trees to obtain a final prediction.
+- **Out-of-Bag (OOB) Data:** Observations excluded from a particular bootstrap sample and available for evaluating that tree.
+- **OOB Error:** The proportion of OOB observations incorrectly classified.
+- **Majority Vote:** Selecting the class predicted by the greatest number of trees.
+
+### Key Takeaways
+
+Random Forests create diversity among trees in two ways: by changing the observations used to build each tree and by changing the predictors considered at each split. Combining these different trees can produce a stronger model than relying on one decision tree.
+
+I also learned that observations left out of bootstrap samples remain useful because they provide OOB data for model evaluation. The number of variables considered at each split can also be adjusted to improve Random Forest performance.
+
+
+## Step 2-2: Random Forests Part 2 — Missing Data and Clustering
+
+### Concept Summary
+
+This video extends Random Forests beyond basic prediction by explaining how they can handle **missing data** and support **unsupervised clustering**.
+
+For missing values in the training data, the process begins with an initial estimate. Continuous variables can be filled using the **median**, while categorical variables can initially use the **most frequent value**. A Random Forest is then trained using these initial estimates.
+
+The forest is used to construct a **proximity matrix**. When two observations end up in the same terminal leaf of a tree, their proximity score increases. These scores are accumulated across the forest and normalized by the number of trees. Observations that frequently appear in the same leaves therefore have higher proximity.
+
+The proximity information can then be used to improve the missing-value estimates. Missing continuous values are recalculated using weighted information from nearby observations, while categorical values can be updated using the most common category among proximal observations. The Random Forest, proximity matrix, and missing-value estimates can be repeatedly updated until the estimates stabilize.
+
+The proximity matrix also provides a way to perform **unsupervised clustering**. Proximity can be converted into distance using
+
+\[
+\text{Distance} = 1 - \text{Proximity}
+\]
+
+The resulting distance information can then be visualized using methods such as Multi-Dimensional Scaling (MDS) or heatmaps to identify groups of similar observations.
+
+### Key Terminology
+
+- **Imputation:** Replacing missing observations with estimated values.
+- **Median Imputation:** Using the median as an initial estimate for a missing continuous value.
+- **Mode Imputation:** Using the most frequent category as an initial estimate for a missing categorical value.
+- **Proximity Matrix:** A matrix describing how frequently pairs of observations end up in the same terminal leaves across a Random Forest.
+- **Iterative Imputation:** Repeatedly updating missing-value estimates until the estimates stabilize.
+- **Distance Matrix:** A representation of dissimilarity between observations that can be calculated from Random Forest proximities.
+- **Multi-Dimensional Scaling (MDS):** A technique for representing similarities or distances among observations in a lower-dimensional visualization.
+- **Unsupervised Clustering:** Identifying groups of similar observations without requiring a known outcome label.
+
+### Key Takeaways
+
+I learned that Random Forests can provide more than predictions. The structure of the forest can measure similarities among observations through the proximity matrix, and those similarities can help estimate missing values.
+
+Another important takeaway is that the same proximity information can be transformed into distances and used for clustering. This demonstrates how information produced by an ensemble model can support both data preparation and exploratory analysis.
+
+# AdaBoost
+
+AdaBoost is another ensemble method, but its strategy differs from Random Forests. Rather than building many trees independently, AdaBoost builds weak learners sequentially and gives greater attention to observations that previous learners classified incorrectly.
+
+## Step 3: AdaBoost
+
+### Concept Summary
+
+**AdaBoost**, or Adaptive Boosting, combines multiple weak learners to create a stronger classifier. In the video, the weak learners are **decision stumps**, which contain only one decision node and two terminal leaves.
+
+Three ideas distinguish AdaBoost. First, it uses weak learners rather than large individual trees. Second, each stump receives an **amount of say** based on how accurately it classifies the observations. Third, the stumps are constructed **sequentially**, so later learners focus more heavily on observations that earlier learners handled incorrectly.
+
+The process begins by giving every observation equal weight. The algorithm then evaluates possible decision stumps and uses the **Gini index** to identify a useful split. After the stump is created, its classification error determines its amount of influence in the final model.
+
+The observation weights are then updated. Misclassified observations receive greater weight, while correctly classified observations receive less weight. The weights are normalized so that they sum to one. As a result, the next stump places greater emphasis on difficult observations.
+
+This procedure continues across multiple stumps. For the final classification, the weighted votes from the stumps are combined, and the class receiving the greatest total support becomes the model's prediction.
+
+### Key Terminology
+
+- **AdaBoost:** An adaptive boosting method that combines sequential weak learners into a stronger classifier.
+- **Weak Learner:** A simple model that performs only moderately well by itself.
+- **Decision Stump:** A decision tree containing one decision node and two terminal leaves.
+- **Observation Weight:** A value representing how much attention AdaBoost gives an individual training observation.
+- **Amount of Say:** The influence assigned to a weak learner based on its classification performance.
+- **Gini Index:** A measure used to evaluate the quality of potential classification splits.
+- **Sequential Learning:** Building learners one after another so later learners can respond to errors made by earlier learners.
+- **Weighted Vote:** Combining predictions while allowing more accurate learners to have greater influence.
+
+### Key Takeaways
+
+The main lesson from AdaBoost is that a collection of individually weak models can become a strong ensemble when the models are combined strategically. Unlike Random Forests, AdaBoost does not build its learners independently. Each new learner responds to what happened previously.
+
+I also learned that AdaBoost focuses increasingly on difficult observations by increasing the weights of misclassified cases. The final prediction therefore reflects both the predictions of the individual stumps and how much influence each stump earned based on its performance.
+
+# Gradient Boosting
+
+Gradient Boosting builds models sequentially so that each new tree attempts to improve the errors remaining from the previous model. The video series develops this idea first for regression and then for classification.
+
+## Step 4-1: Gradient Boost Part 1 — Regression Main Ideas
+
+### Concept Summary
+
+This video introduces the main intuition behind **Gradient Boosting for regression**. Like AdaBoost, Gradient Boosting builds trees iteratively, but the two approaches differ in how the trees are constructed and combined. AdaBoost commonly uses decision stumps and varies their influence, while Gradient Boosting can use larger trees and controls their contribution using a **learning rate**.
+
+For regression, the process begins with an initial prediction equal to the **average of the target variable**. The difference between each observed value and this initial prediction is then calculated as a **residual**.
+
+Instead of building a tree to predict the original outcome directly, Gradient Boosting builds a regression tree to predict these residuals. The tree's output is multiplied by a learning rate and added to the existing prediction.
+
+New residuals are then calculated from the updated predictions, another tree is built to predict those residuals, and the process repeats. Each successive tree therefore attempts to reduce errors left by the previous trees.
+
+### Key Terminology
+
+- **Gradient Boosting:** A sequential ensemble method in which new trees are added to improve errors remaining from previous predictions.
+- **Initial Prediction:** The starting prediction before additional trees are added.
+- **Residual:** The difference between an observed value and its current predicted value.
+- **Learning Rate:** A factor that controls how much each new tree contributes to the model.
+- **Regression Tree:** A decision tree used to predict a continuous numerical outcome.
+- **Sequential Learning:** Adding models in an ordered sequence so later models can improve earlier predictions.
+
+### Key Takeaways
+
+The central idea I learned is that Gradient Boosting improves predictions gradually. Rather than attempting to build one highly accurate tree, it repeatedly builds trees that focus on the errors that remain.
+
+The learning rate is also important because it prevents each individual tree from changing the model too aggressively. This allows the ensemble to improve through a series of smaller adjustments.
+
+## Step 4-2: Gradient Boost Part 2 — Regression Details
+
+### Concept Summary
+
+This video provides a more detailed explanation of the Gradient Boost regression algorithm. The process begins by defining a **loss function** that measures prediction error. The initial model predicts the average outcome for every observation, creating a baseline from which improvement can begin.
+
+The next step is to calculate **pseudo-residuals**, which are based on the negative gradient of the loss function. A regression tree is then fitted to these pseudo-residuals so that the tree learns patterns in the errors made by the current model.
+
+Each terminal leaf receives an output value based on the residuals belonging to that leaf. The current prediction is then updated using the output from the new tree multiplied by the learning rate.
+
+The procedure repeats by calculating new pseudo-residuals, fitting another tree, determining its leaf outputs, and updating the predictions. The final model therefore consists of the initial prediction plus a sequence of controlled corrections from the regression trees.
+
+### Key Terminology
+
+- **Loss Function:** A function that measures how far model predictions are from the observed outcomes.
+- **Pseudo-Residual:** The negative gradient of the loss function used as the target for the next tree.
+- **Negative Gradient:** The direction used to reduce the current loss.
+- **Terminal Leaf:** The final node of a decision tree containing the output used for prediction.
+- **Learning Rate:** A scaling factor applied to each new tree's contribution.
+- **Iterative Updating:** Repeatedly improving predictions by adding information from new trees.
+
+### Key Takeaways
+
+Part 2 helped connect the intuition from Part 1 to the actual mechanics of Gradient Boosting. The residuals are not simply an informal measure of error; they are connected to the gradient of the selected loss function.
+
+I also learned why Gradient Boosting is an iterative process. Each tree has a specific job: learn something about the errors remaining after the current model. The learning rate controls how quickly those corrections are incorporated.
+
+## Step 4-3: Gradient Boost Part 3 — Classification
+
+### Concept Summary
+
+This video extends Gradient Boosting from regression to **classification**. Instead of beginning with the average of a continuous outcome, the classification procedure begins with the **log-odds of the positive class**. These log-odds can be converted into a predicted probability using the logistic function.
+
+Pseudo-residuals are calculated by comparing the observed outcomes, represented as 0 or 1, with the predicted probabilities. A tree is then built to predict these residuals.
+
+The terminal leaves require an additional calculation because the model updates predictions on the log-odds scale while classification results are ultimately expressed as probabilities. As in regression, the new tree's contribution is multiplied by a learning rate before being added to the existing model.
+
+The process continues sequentially, with additional trees attempting to improve the remaining classification errors. For a new observation, the outputs of the trees are combined with the initial prediction and the resulting log-odds are converted into a final probability.
+
+### Key Terminology
+
+- **Classification:** A supervised learning task in which the outcome represents categories or classes.
+- **Log-Odds:** A transformation of probability used by the classification model.
+- **Logistic Function:** A function used to convert log-odds into probabilities.
+- **Predicted Probability:** The model's estimated probability that an observation belongs to the positive class.
+- **Pseudo-Residual:** The difference between the observed class value and predicted probability in this classification setting.
+- **Learning Rate:** The factor controlling how strongly each new tree changes the model.
+
+### Key Takeaways
+
+The important distinction I learned is that Gradient Boosting follows the same general sequential strategy for regression and classification, but the quantities being predicted and updated differ.
+
+For classification, the model works with **log-odds and probabilities** rather than directly predicting a continuous outcome. Despite this difference, each new tree still focuses on correcting errors remaining from the current model.
+
+## Step 4-4: Gradient Boost Part 4 — Classification Details
+
+### Concept Summary
+
+The final Gradient Boosting video explains the mathematical details behind classification. The loss function is **negative log-likelihood**, which is also known as **log loss** or **binary cross-entropy**. Smaller values of this loss represent better predictions.
+
+Because Gradient Boosting updates the classification model on the log-odds scale, the loss function can be expressed in terms of predicted log-odds. Taking the derivative produces the pseudo-residual:
+$$
+r_i = y_i - p_i
+$$
+
+The initial model makes the same prediction for every observation. In the video's example, the initial positive-class probability is \(2/3\), which is converted to log-odds before the boosting process begins.
+
+A regression tree is fitted to the pseudo-residuals. Each terminal leaf then receives an output value based on the residuals and the predicted probabilities:
+
+$$
+\gamma_j = \frac{\sum_{i \in R_j} r_i}{\sum_{i \in R_j} p_i(1-p_i)}
+$$
+
+The video explains that this calculation comes from a **second-order Taylor approximation** of the loss function. The model then updates its prediction by adding the leaf output multiplied by the learning rate. This sequence is repeated as additional trees are constructed.
+
+### Key Terminology
+
+- **Negative Log-Likelihood:** A classification loss function used to measure prediction error.
+- **Log Loss:** Another name for negative log-likelihood in this context.
+- **Binary Cross-Entropy:** Another term used for the binary classification loss described in the video.
+- **Second-Order Taylor Approximation:** A mathematical approximation used in deriving the leaf-output calculation.
+- **Pseudo-Residual:** Observed outcome minus predicted probability.
+- **Leaf Output:** The value contributed by observations assigned to a terminal leaf.
+- **Learning Rate:** The scaling factor applied when incorporating each tree into the model.
+
+### Key Takeaways
+
+This video showed how the intuitive boosting process is connected to a formal optimization procedure. Gradient Boosting is not simply adding trees that happen to correct mistakes. The pseudo-residuals and leaf values are derived from the selected loss function.
+
+I also learned that the same general boosting framework can be adapted to different prediction problems by changing the loss function and the mathematical calculations associated with it.
+
+# XGBoost
+
+XGBoost extends gradient boosting with additional regularization, tree-building rules, and computational optimizations. The four videos explain how XGBoost works for regression and classification, the mathematics behind its tree construction, and the engineering techniques that make the algorithm efficient on large datasets.
+
+## Step 5-1: XGBoost Part 1 — Regression
+
+### Concept Summary
+
+This video introduces XGBoost in the context of **regression** and reinforces the sequential boosting process. The model begins with an initial prediction and calculates the errors between the observed and predicted values.
+
+Trees are then built to improve those errors rather than treating every tree as an independent model. Each new tree contributes additional information to the current prediction, allowing the model to improve progressively.
+
+As with Gradient Boosting, a **learning rate** controls how strongly each new tree contributes to the model. Using smaller updates allows the model to learn gradually rather than allowing one tree to make an overly large adjustment.
+
+The overall process is iterative: generate predictions, calculate errors, build another tree to improve those errors, update the predictions, and repeat.
+
+### Key Terminology
+
+- **XGBoost:** An ensemble boosting method that builds trees sequentially to improve predictions.
+- **Regression:** A supervised learning task involving a continuous numerical outcome.
+- **Residual:** The difference between an observed value and its current prediction.
+- **Learning Rate:** A parameter controlling how much each new tree contributes to the model.
+- **Sequential Trees:** Trees constructed in an ordered process so later trees improve upon earlier predictions.
+- **Iteration:** Repeating the model-updating process to progressively improve predictions.
+
+### Key Takeaways
+
+The main takeaway is that XGBoost shares the general idea of sequential improvement used in Gradient Boosting. Rather than relying on one tree, the model develops through repeated corrections.
+
+I also learned that the learning rate plays an important role in controlling how quickly the model changes as new trees are added.
+
+## Step 5-2: XGBoost Part 2 — Classification
+
+### Concept Summary
+
+This video explains how XGBoost constructs trees for **classification**. The example begins with an initial predicted probability of **0.5** for every observation.
+
+XGBoost calculates **similarity scores** to evaluate groups of residuals and potential tree structures. Candidate splits are evaluated according to their **Gain**, allowing the algorithm to determine which split provides the greatest improvement.
+
+The video also introduces **Cover**, which helps determine whether a leaf contains enough information, and **gamma**, which is used during pruning. A split must provide enough improvement to justify the additional complexity.
+
+Leaf output values also incorporate the regularization parameter **lambda**. Predictions are updated through log-odds and probabilities, with the contribution of each new tree controlled by the learning rate, also called **eta**.
+
+The process continues iteratively until the residuals have been sufficiently reduced or the maximum number of trees has been reached.
+
+### Key Terminology
+
+- **Similarity Score:** A score used by XGBoost when evaluating groups of residuals.
+- **Gain:** The improvement associated with making a particular tree split.
+- **Cover:** Information used to determine whether a leaf has sufficient support.
+- **Gamma:** A parameter used when deciding whether a tree split should be retained or pruned.
+- **Lambda:** A regularization parameter included when calculating leaf output values.
+- **Eta:** The XGBoost learning-rate parameter.
+- **Pruning:** Removing tree structure that does not provide enough improvement.
+
+### Key Takeaways
+
+This video showed that XGBoost does more than repeatedly add trees. It evaluates tree structure using measures such as similarity scores and Gain while also controlling complexity through parameters such as gamma and lambda.
+
+I also learned that regularization and pruning are built into the tree-construction process, helping XGBoost balance predictive improvement with model complexity.
+
+## Step 5-3: XGBoost Part 3 — Mathematical Details
+
+### Concept Summary
+
+This video explains the mathematical framework behind XGBoost tree construction. XGBoost seeks to minimize a **loss function combined with a regularization term**. The regularization component discourages unnecessary model complexity.
+
+To make the optimization process manageable, XGBoost uses a **second-order Taylor approximation** of the loss function. This introduces two important quantities: the **gradient**, which is the first derivative of the loss function, and the **Hessian**, which is the second derivative.
+
+The gradients and Hessians are used to determine appropriate output values for terminal leaves. They also contribute to the **similarity score**, which helps XGBoost evaluate potential tree splits.
+
+The exact calculations depend on the prediction task. In regression, the Hessian has a particularly simple form, while in classification it depends on the previously predicted probability.
+
+The overall mathematical process can be summarized as:
+
+1. Define the loss function and regularization term.
+2. Approximate the loss using a Taylor expansion.
+3. Calculate the gradients and Hessians.
+4. Determine the output values for terminal leaves.
+5. Calculate similarity scores to evaluate potential splits.
+
+### Key Terminology
+
+- **Loss Function:** A mathematical function measuring prediction error.
+- **Regularization:** A penalty designed to discourage unnecessary model complexity.
+- **Second-Order Taylor Approximation:** An approximation that uses first and second derivatives.
+- **Gradient:** The first derivative of the loss function.
+- **Hessian:** The second derivative of the loss function.
+- **Leaf Output Value:** The prediction contribution assigned to a terminal leaf.
+- **Similarity Score:** A measure used when evaluating potential XGBoost tree structure.
+
+### Key Takeaways
+
+The main takeaway is that XGBoost's tree-building process is based on mathematical optimization rather than simply selecting splits through trial and error. Gradients and Hessians connect the loss function to the construction of individual trees.
+
+I also learned that the same overall XGBoost framework can support both regression and classification because the gradients and Hessians can be calculated according to the loss function appropriate for each task.
+
+## Step 5-4: XGBoost Part 4 — Crazy Cool Optimizations
+
+### Concept Summary
+
+The final XGBoost video focuses on computational techniques that allow XGBoost to work efficiently with large datasets. These optimizations combine statistical ideas with computer and hardware engineering.
+
+The **Approximate Greedy Algorithm** avoids evaluating every possible split threshold. Instead, XGBoost can use quantiles as candidate thresholds, reducing the amount of computation required to construct trees.
+
+The **Weighted Quantile Sketch** extends this idea for large datasets by using weighted quantiles. The weights incorporate Hessian information so that the algorithm can account for differences among observations when constructing approximate summaries.
+
+The video also discusses **parallel learning**, where calculations can be distributed so that work occurs simultaneously.
+
+Another optimization is **sparsity-aware split finding**. When observations contain missing values, XGBoost can test whether sending the missing observations to the left or right branch produces greater Gain. The better direction becomes the default path for missing values at that node.
+
+XGBoost also uses **cache-aware access** to keep frequently needed gradient and Hessian information in faster CPU cache memory when possible.
+
+Finally, **out-of-core computation** allows XGBoost to work with datasets larger than available RAM. Compression and sharding can reduce the cost of accessing information stored on slower devices.
+
+### Key Terminology
+
+- **Approximate Greedy Algorithm:** A faster tree-building approach that uses selected candidate thresholds rather than evaluating every possible split.
+- **Weighted Quantile Sketch:** A technique for approximating candidate split points using weighted information.
+- **Parallel Learning:** Performing multiple calculations simultaneously to improve computational efficiency.
+- **Sparsity-Aware Split Finding:** Learning how missing or sparse values should move through a tree.
+- **Cache-Aware Access:** Organizing frequently used information so it can take advantage of faster CPU cache memory.
+- **Out-of-Core Computation:** Processing datasets that are too large to fit entirely in RAM.
+- **Compression:** Reducing the amount of data that must be stored or transferred.
+- **Sharding:** Dividing data across multiple storage locations to improve access efficiency.
+
+### Key Takeaways
+
+The most important lesson from this video is that XGBoost's performance comes from both its statistical methods and its computational engineering. Efficient tree construction is especially important when datasets become too large for exhaustive split searches or even for available memory.
+
+I also learned that machine learning performance is not determined only by the predictive algorithm. Memory access, parallel processing, missing-data handling, compression, and storage design can all affect how efficiently a model can be trained.
+
+# Overall Reflection
+
+
+## Ensemble Method Comparison
+
+| Method | Main Strategy | How Models Are Built | Important Concepts |
+|---|---|---|---|
+| Random Forest | Bagging | Many trees using bootstrap samples and random predictor subsets | OOB error, proximity, majority vote |
+| AdaBoost | Boosting | Weak learners built sequentially | Observation weights, amount of say, decision stumps |
+| Gradient Boosting | Boosting | Trees sequentially predict remaining errors | Residuals, loss function, learning rate |
+| XGBoost | Boosting | Sequential trees with optimization and regularization | Gain, gamma, lambda, gradients, Hessians, computational optimization |
+
+## Key Lessons
+
+Three lessons stood out across the videos.
+
+First, **ensemble learning is not a single algorithm**. Random Forests, AdaBoost, Gradient Boosting, and XGBoost all combine multiple models, but they create diversity and improve predictions in different ways.
+
+Second, there is an important distinction between **bagging and boosting**. Random Forests use bootstrapping and randomness to create many trees whose predictions are aggregated. Boosting methods are sequential, allowing later learners to respond to errors remaining from earlier learners.
+
+Third, model performance involves a balance between **predictive accuracy, complexity, and computational efficiency**. Learning rates, regularization, pruning, and other controls can help prevent a model from becoming unnecessarily complex, while XGBoost demonstrates that efficient computation becomes increasingly important as datasets grow.
+
+
+# Appendix
+
+## Project Links
+
+The following links provide access to the project files and published HTML report.
+
+- **GitHub Repository:** [GitHub Repository](PASTE-GITHUB-REPOSITORY-LINK-HERE)
+- **Published HTML Report:** [GitHub Pages](PASTE-GITHUB-PAGES-LINK-HERE)
+
